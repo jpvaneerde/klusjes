@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiketten printen</title>
+<style>
+  :root{--zoom:1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000;font-size:24px}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  header a{display:inline-block;font-size:30px;font-weight:bold;color:#003a8c;padding:8px 0}
+  h1{font-size:44px;margin:0 0 20px}
+  .knoppen{display:flex;flex-wrap:wrap;gap:20px}
+  button{font:bold 32px Arial,sans-serif;padding:26px 36px;border:4px solid #000;border-radius:12px;background:#003a8c;color:#fff;cursor:pointer;flex:1 1 320px}
+  button:disabled{background:#ddd;color:#555;border-color:#777;cursor:default}
+  button:focus-visible{outline:6px solid #ffb000;outline-offset:3px}
+  #melding{font-size:28px;font-weight:bold;margin:24px 0;padding:18px;border:4px solid #000;border-radius:12px}
+  #melding.fout{background:#ffe14d}
+  .hulp{font-size:22px}
+  #vellen{width:100%}
+  .vel{position:relative;width:210mm;height:296.5mm;background:#fff;overflow:hidden;zoom:var(--zoom);border:1px solid #000;margin:0 0 24px}
+  .etiket{position:absolute;display:flex;align-items:center;padding:0 5mm;overflow:hidden;outline:1px dashed #777}
+  .tekst{width:100%;font-weight:bold;line-height:1.3;color:#000}
+  .tekst div{white-space:pre;overflow:hidden}
+  .afbreken{line-height:1.15!important}
+  .afbreken div{white-space:pre-wrap!important;overflow-wrap:anywhere}
+  .telang{background:#ffe14d}
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    main{max-width:none;margin:0;padding:0}
+    header{display:none}
+    .vel{zoom:1;border:0;margin:0;break-after:page}
+    .vel:last-child{break-after:auto}
+    .etiket{outline:0}
+    .telang{background:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="../">&larr; Terug naar overzicht</a></p>
+    <h1>Etiketten printen</h1>
+    <div class="knoppen">
+      <button id="open" type="button">1. Kies Excel-bestand</button>
+      <button id="print" type="button" disabled>2. Afdrukken</button>
+    </div>
+    <input id="bestand" type="file" accept=".xlsx" hidden>
+    <div id="melding" role="status">Kies eerst een Excel-bestand.</div>
+    <p class="hulp">Avery Zweckform 3664 (24 per vel). Bij het afdrukken: schaal <b>100%</b>, marges <b>geen</b>.</p>
+  </header>
+  <div id="vellen"></div>
+</main>
+<script>/*APP*/</script>
+</body>
+</html>
