@@ -4,7 +4,7 @@ Kleine webklusjes als statische pagina's. Alles draait in de browser; bestanden 
 
 ## Uitrol
 GitHub Actions bouwt `ghcr.io/jpvaneerde/klusjes` bij elke push naar `main`.
-De manifests staan in `jpvaneerde/argocd` (`apps/klusjes`), adres: https://klusjes.vaneerde.eu
+De manifests staan in `jpvaneerde/argocd` (`apps/klusjes`), adres: https://klusjes.intherapy.eu
 
 Na een nieuwe build: `kubectl -n klusjes rollout restart deployment/klusjes`
 
