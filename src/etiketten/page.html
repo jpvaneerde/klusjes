@@ -15,6 +15,13 @@
   button{font:bold 32px Arial,sans-serif;padding:26px 36px;border:4px solid #000;border-radius:12px;background:#003a8c;color:#fff;cursor:pointer;flex:1 1 320px}
   button:disabled{background:#ddd;color:#555;border-color:#777;cursor:default}
   button:focus-visible{outline:6px solid #ffb000;outline-offset:3px}
+  fieldset{border:0;padding:0;margin:24px 0 0;min-width:0}
+  legend{font-size:28px;font-weight:bold;padding:0;margin-bottom:10px}
+  .keuzes{display:flex;flex-wrap:wrap;gap:12px}
+  .keuzes input{position:absolute;opacity:0;width:1px;height:1px}
+  .keuzes span{display:block;min-width:80px;text-align:center;font-size:30px;font-weight:bold;padding:16px 22px;border:4px solid #000;border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+  .keuzes input:checked+span{background:#003a8c;color:#fff}
+  .keuzes input:focus-visible+span{outline:6px solid #ffb000;outline-offset:3px}
   #melding{font-size:28px;font-weight:bold;margin:24px 0;padding:18px;border:4px solid #000;border-radius:12px}
   #melding.fout{background:#ffe14d}
   .hulp{font-size:22px}
@@ -48,6 +55,8 @@
       <button id="print" type="button" disabled>2. Afdrukken</button>
     </div>
     <input id="bestand" type="file" accept=".xlsx" hidden>
+    <fieldset id="bladen" hidden><legend>Tabblad</legend><div class="keuzes" id="bladkeuze"></div></fieldset>
+    <fieldset><legend>Lettergrootte</legend><div class="keuzes" id="groottekeuze"></div></fieldset>
     <div id="melding" role="status">Kies eerst een Excel-bestand.</div>
     <p class="hulp">Avery Zweckform 3664 (24 per vel). Bij het afdrukken: schaal <b>100%</b>, marges <b>geen</b>.</p>
   </header>

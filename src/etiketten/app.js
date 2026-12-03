@@ -3,7 +3,7 @@ import readXlsx from 'read-excel-file/browser';
 // ===== AVERY-SJABLOON (maten in mm) — pas hier aan voor een ander vel =====
 const T = { naam:'3664', kolommen:3, rijen:8, breedte:70, hoogte:33.8,
             boven:13.3, links:0, stapX:70, stapY:33.8 };
-const MAX_PT = 18, MIN_PT = 10;
+const GROOTTES = [12,13,14,15,16,17,18], STANDAARD_PT = 16, MIN_PT = 10;
 const HEADERS = ['naam','adres','postcode','woonplaats'];
 const $ = id => document.getElementById(id);
 
@@ -11,10 +11,19 @@ function melding(tekst, fout) {
   const m = $('melding'); m.textContent = tekst; m.className = fout ? 'fout' : '';
 }
 
-async function leesRijen(file) {
-  const result = await readXlsx(file);
-  // Eerste werkblad
-  return Array.isArray(result[0]) ? result : result[0].data;
+let bladen = [], gekozenBlad = 0, grootte = STANDAARD_PT;
+
+// Grote keuzeknoppen (één tegelijk aan)
+function keuzes(doel, naam, opties, gekozen, bijKeuze) {
+  doel.textContent = '';
+  opties.forEach(([waarde, tekst]) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = naam; input.checked = waarde === gekozen;
+    input.addEventListener('change', () => bijKeuze(waarde));
+    const span = document.createElement('span'); span.textContent = tekst;
+    label.append(input, span); doel.appendChild(label);
+  });
 }
 
 function naarAdressen(rows) {
@@ -47,21 +56,21 @@ function toon(adressen) {
   });
 }
 
-// Lange regels: eerst iets kleiner, daarna afbreken naar een extra regel. Nooit afsnijden.
+// De gekozen grootte; lange regels breken af. Alleen als het dan nog niet past: kleiner.
 function passend() {
-  const teLang = [];
+  const kleiner = [], teLang = [];
   document.querySelectorAll('.etiket').forEach(e => {
     const t = e.firstChild;
     const past = () => [...t.children].every(d => d.scrollWidth <= d.clientWidth) && t.offsetHeight <= e.clientHeight - 8;
-    const probeer = (van, tot) => {
-      for (let pt = van; pt >= tot; pt -= 0.5) { t.style.fontSize = pt + 'pt'; if (past()) return true; }
-      return false;
-    };
-    if (probeer(MAX_PT, 14)) return;
+    t.style.fontSize = grootte + 'pt';
+    if (past()) return;
     t.classList.add('afbreken');
-    if (!probeer(16, MIN_PT)) { e.classList.add('telang'); teLang.push(t.firstChild.textContent); }
+    let pt = grootte;
+    while (!past() && pt > MIN_PT) t.style.fontSize = (pt -= 0.5) + 'pt';
+    if (!past()) { e.classList.add('telang'); teLang.push(t.firstChild.textContent); }
+    else if (pt < grootte) kleiner.push(t.firstChild.textContent);
   });
-  return teLang;
+  return { kleiner, teLang };
 }
 
 // Voorbeeld schalen naar de schermbreedte (afdrukken blijft 100%)
@@ -71,25 +80,42 @@ function schaal() {
   document.documentElement.style.setProperty('--zoom', z);
 }
 
-async function kies(file) {
+// Toont het gekozen tabblad met de gekozen lettergrootte
+function teken() {
   $('print').disabled = true; $('vellen').textContent = '';
-  if (!file) return;
+  if (!bladen.length) return;
   try {
-    const adressen = naarAdressen(await leesRijen(file));
-    if (!adressen.length) throw new Error('Er staan geen adressen in dit bestand.');
+    const adressen = naarAdressen(bladen[gekozenBlad].data);
+    if (!adressen.length) throw new Error('Er staan geen adressen op dit tabblad.');
     toon(adressen);
     document.documentElement.style.setProperty('--zoom', 1);
-    const teLang = passend(); schaal();
+    const { kleiner, teLang } = passend(); schaal();
     const vel = Math.ceil(adressen.length / (T.kolommen*T.rijen));
     $('print').disabled = false;
-    if (teLang.length) melding('Let op: tekst te lang bij: ' + teLang.join(', ') + '. Maak die korter in Excel.', true);
-    else melding(`${adressen.length} etiket(ten) op ${vel} vel(len). Controleer en klik op Afdrukken.`);
+    if (teLang.length) return melding('Let op: tekst te lang bij: ' + teLang.join(', ') + '. Maak die korter in Excel.', true);
+    melding(`${adressen.length} etiket(ten) op ${vel} vel(len). Controleer en klik op Afdrukken.`
+      + (kleiner.length ? ' Kleiner gemaakt om te passen: ' + kleiner.join(', ') + '.' : ''), kleiner.length > 0);
   } catch (err) {
-    melding(err.message.startsWith('Deze') || err.message.startsWith('Er ') ? err.message
-      : 'Dit bestand kan niet gelezen worden. Kies een Excel-bestand (.xlsx).', true);
+    melding(err.message, true);
   }
 }
 
+async function kies(file) {
+  if (!file) return;
+  bladen = []; gekozenBlad = 0; $('bladen').hidden = true; teken();
+  try {
+    bladen = await readXlsx(file);
+  } catch {
+    return melding('Dit bestand kan niet gelezen worden. Kies een Excel-bestand (.xlsx).', true);
+  }
+  if (bladen.length > 1) {
+    $('bladen').hidden = false;
+    keuzes($('bladkeuze'), 'blad', bladen.map((b, i) => [i, b.sheet]), 0, i => { gekozenBlad = i; teken(); });
+  }
+  teken();
+}
+
+keuzes($('groottekeuze'), 'grootte', GROOTTES.map(g => [g, String(g)]), grootte, g => { grootte = g; teken(); });
 $('bestand').addEventListener('change', e => { kies(e.target.files[0]); e.target.value = ''; });
 $('open').addEventListener('click', () => $('bestand').click());
 $('print').addEventListener('click', () => window.print());
