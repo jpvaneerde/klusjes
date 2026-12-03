@@ -1,5 +1,5 @@
 // Bouwt elke map in src/ (met job.json, page.html, app.js) naar dist/<naam>/ en maakt het overzicht.
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, cpSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -7,7 +7,10 @@ rmSync('dist', { recursive: true, force: true });
 const tegels = [];
 // Gemeenschappelijke kop, bovenaan elke pagina
 const merk = readFileSync('src/merk.html', 'utf8');
-const metMerk = html => html.replace('<body>', () => `<body>\n${merk}`);
+const head = readFileSync('src/head.html', 'utf8');
+const metMerk = html => html.replace('</head>', () => `${head}</head>`).replace('<body>', () => `<body>\n${merk}`);
+// Iconen en manifest gaan ongewijzigd naar de hoofdmap
+cpSync('public', 'dist', { recursive: true });
 for (const d of readdirSync('src', { withFileTypes: true }).filter(d => d.isDirectory())) {
   const dir = `src/${d.name}`;
   const job = JSON.parse(readFileSync(`${dir}/job.json`, 'utf8'));

@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY build.mjs ./
 COPY src ./src
+COPY public ./public
 RUN node build.mjs
 
 FROM nginxinc/nginx-unprivileged:alpine
